@@ -1,0 +1,20 @@
+# dépendances et environnements
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# sorties de l'outil karaoké (sons, pas de code)
+tools/karaoke-pc/instrumentaux/
+
+# configs locales et secrets
+config.local.js
+.env
+.env.*
+supabase/.temp/
+supabase/.branches/
+
+# système
+.DS_Store
+Thumbs.db
+desktop.ini

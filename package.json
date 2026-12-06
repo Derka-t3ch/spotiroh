@@ -1,0 +1,9 @@
+{
+  "name": "spotiroh",
+  "private": true,
+  "description": "Plateforme de streaming PWA : Flux Continu, Jams, karaoké, jeux de salon (Supabase)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "npx serve ."
+  }
+}

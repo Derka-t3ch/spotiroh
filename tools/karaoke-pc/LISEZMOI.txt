@@ -1,0 +1,18 @@
+SPOTIROH — INSTRUMENTAUX KARAOKÉ SUR TON PC (gratuit)
+======================================================
+
+Cet outil enlève la voix des sons de Spotiroh avec Demucs, un logiciel libre qui tourne sur ton ordinateur.
+Il ne contient aucune clé secrète : il lit la liste des sons comme le site public.
+
+1. Double-clique sur « Créer les instrumentaux.bat ».
+   La première fois, il installe Demucs dans %LOCALAPPDATA%\SpotirohKaraoke (plusieurs minutes ; environ 3 Go avec une carte NVIDIA).
+2. Tape les numéros des sons (ex : 1 4 7), ou « tout » pour tous ceux qui n'ont pas encore d'instrumental.
+3. À la fin, le dossier « instrumentaux » s'ouvre.
+4. Sur spotiroh.netlify.app, connecté en admin : Karaoké → À la maison → « Importer des instrumentaux »,
+   puis sélectionne les fichiers .mp3. Ne les renomme pas : leur nom indique à quel son ils appartiennent.
+
+Options (dans une invite de commandes, depuis ce dossier) :
+  "Créer les instrumentaux.bat" --tout       traite tout ce qui manque, sans poser de question
+  "Créer les instrumentaux.bat" --qualite    modèle plus fin, environ 4 fois plus lent
+
+Pour tout désinstaller : supprime ce dossier et %LOCALAPPDATA%\SpotirohKaraoke.

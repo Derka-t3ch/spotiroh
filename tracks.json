@@ -1,0 +1,39 @@
+{
+ "album": {
+  "title": "Démo Spotiroh",
+  "artist": "Spotiroh Démo",
+  "cover": "covers/d01.jpg"
+ },
+ "tracks": [
+  {
+   "id": "d01",
+   "title": "Néon",
+   "duration": 31
+  },
+  {
+   "id": "d02",
+   "title": "Minuit pile",
+   "duration": 34
+  },
+  {
+   "id": "d03",
+   "title": "Bitume",
+   "duration": 29
+  },
+  {
+   "id": "d04",
+   "title": "Lumière jaune",
+   "duration": 38
+  },
+  {
+   "id": "d05",
+   "title": "Avant l'aube",
+   "duration": 36
+  },
+  {
+   "id": "d06",
+   "title": "Retour",
+   "duration": 33
+  }
+ ]
+}

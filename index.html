@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotiroh</title>
+<meta name="description" content="Spotiroh — les sons des Roh : Flux Continu, Spotiroh IA, Blind Test et la radio des Roh 24h/24">
+<meta name="theme-color" content="#100d0c">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" href="icons/favicon-v2.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spotiroh">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v4.css">
+<script>try{const p=JSON.parse(localStorage.getItem('spotiroh.prefs')||'{}');const d=document.documentElement;if(p.theme)d.dataset.theme=p.theme==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p.theme;if(p.accent)d.style.setProperty('--acc',p.accent)}catch(e){}</script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+  <aside class="side" aria-label="Navigation">
+    <a class="logo" href="#/" aria-label="Spotiroh, accueil"><i class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="word">spotiroh</span></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-pl" id="sidePl"></div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <a class="logo sm" href="#/" aria-label="Spotiroh, accueil"><i class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="word">spotiroh</span></a>
+      <div class="tsearch" role="search">
+        <a class="thome" href="#/" aria-label="Accueil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+        <label class="tsfield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tq" type="search" placeholder="Que veux-tu écouter ?" aria-label="Rechercher sur Spotiroh" autocomplete="off"><kbd>/</kbd></label>
+      </div>
+      <div class="top-r">
+        <a class="ic m-only" id="mGear" href="#/settings" aria-label="Réglages"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></a>
+        <a class="ic m-only" id="mSearch" href="#/search" aria-label="Rechercher"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <button class="pill ghost" id="installBtn" hidden>Installer l'app</button>
+        <div id="who"></div>
+      </div>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <aside class="rpanel" id="rpanel" aria-label="En lecture" hidden></aside>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+
+<footer class="player" id="player" aria-label="Lecteur">
+  <div class="prog" aria-hidden="true"><i id="progMini"></i></div>
+  <button class="meta" id="meta" aria-label="Ouvrir le lecteur"><img class="art" id="pArt" alt=""><div class="mt"><b id="pTitle">Rien en lecture</b><span id="pArtist">Choisis un son</span></div></button>
+  <div class="ctl">
+    <div class="btns">
+      <button class="ic d" id="shuf" aria-label="Aléatoire"></button>
+      <button class="ic d" id="prev" aria-label="Précédent"></button>
+      <button class="pp" id="pp" aria-label="Lecture"></button>
+      <button class="ic" id="next" aria-label="Suivant"></button>
+      <button class="ic d" id="rep" aria-label="Répéter"></button>
+    </div>
+    <div class="bar d"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span id="tDur">0:00</span></div>
+  </div>
+  <div class="extra d">
+    <button class="flowchip" id="flowChip" data-flowmenu hidden aria-label="Flux Continu : orienter"><i class="live-dot"></i><span></span></button>
+    <button class="ic" id="likeP" aria-label="J'aime"></button>
+    <button class="ic" id="lyrBtn" aria-label="Paroles"></button>
+    <button class="ic" id="queueBtn" aria-label="File d'attente"></button>
+    <button class="ic" id="djBtn" data-djbtn aria-label="Crossfade" aria-pressed="false"></button>
+    <button class="ic pc-only" id="panelBtn" data-rpanel aria-label="Panneau En lecture"></button>
+    <button class="ic pc-only" id="focusBtn" data-focus aria-label="Mode Focus" title="Mode Focus (F)"></button>
+    <span class="vol"><button class="ic" id="muteBtn" aria-label="Couper le son"></button><input type="range" id="vol" min="0" max="100" value="100" aria-label="Volume"></span>
+  </div>
+</footer>
+
+<div class="np" id="np" hidden role="dialog" aria-label="Lecture en cours">
+  <div class="np-bg" id="npBg"></div><div class="np-veil"></div>
+  <div class="np-top"><button class="ic" id="npClose" aria-label="Fermer"></button><small id="npKicker">En lecture</small><button class="ic" id="npMore" aria-label="Plus d'options"></button></div>
+  <div class="np-body">
+    <div class="np-left">
+      <div class="np-art" id="npArtBox"><img class="art" id="npArt" alt="" draggable="false"></div>
+      <div class="np-meta"><div><h2 id="npTitle"></h2><span id="npArtist"></span></div><button class="ic" id="npLike" aria-label="J'aime"></button></div>
+      <div class="bar"><span id="nCur">0:00</span><input type="range" id="nSeek" min="0" max="1000" value="0" aria-label="Position"><span id="nDur">0:00</span></div>
+      <div class="btns big">
+        <button class="ic" id="nShuf" aria-label="Aléatoire"></button>
+        <button class="ic" id="nPrev" aria-label="Précédent"></button>
+        <button class="pp" id="nPP" aria-label="Lecture"></button>
+        <button class="ic" id="nNext" aria-label="Suivant"></button>
+        <button class="ic" id="nRep" aria-label="Répéter"></button>
+      </div>
+      <div class="np-foot"><button class="chip" id="npLyrBtn" aria-pressed="false">Paroles</button><button class="chip" id="npQueue">File d'attente</button><button class="chip" id="npSleep">Minuteur</button><button class="chip" id="npShare">Partager</button><button class="chip" id="npFocus">Focus</button><button class="chip" id="npPip">Mini-lecteur</button></div>
+    </div>
+    <section class="np-lyr" id="npLyr" aria-label="Paroles"><div class="lyr" id="lyr"></div></section>
+  </div>
+  <div class="np-more" id="npAbout"></div>
+</div>
+
+<aside class="drawer" id="queue" hidden aria-label="File d'attente"></aside>
+<div class="menu" id="menu" hidden role="menu"></div>
+<div class="notifs" id="notifs" hidden role="dialog" aria-label="Notifications"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet" id="modalBody"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/v4/listen-guard.js"></script>
+<script src="js/v4/audio-engine.js"></script>
+<script src="js/v4/audio-analysis.js"></script>
+<script src="js/v4/taste.js"></script>
+<script src="js/v4/blindtest-core.js"></script>
+<script src="js/v4/rooms-core.js"></script>
+<script src="js/v4/party-games.js"></script>
+<script src="js/v4/karaoke-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

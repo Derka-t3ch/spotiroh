@@ -1,0 +1,7 @@
+{
+  "_info": "Annonces de l'animateur intégrées à l'app. Pour en ajouter : mets le mp3 dans ce dossier et ajoute une ligne ici. when = \"night\" pour ne la passer qu'entre 22 h et 6 h.",
+  "jingles": [
+    { "file": "jingle-01.mp3", "name": "Vous écoutez Spotiroh Radio" },
+    { "file": "jingle-nuit-01.mp3", "name": "Il est tard, mais la radio ne dort jamais", "when": "night" }
+  ]
+}
