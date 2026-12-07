@@ -77,4 +77,4 @@ Ce projet a été conçu et piloté par son auteur, et développé avec l'aide d
 
 ## Licence
 
-Aucune licence n'est choisie pour l'instant : tous droits réservés.
+Tous droits réservés. Voir le fichier [LICENSE](LICENSE).
