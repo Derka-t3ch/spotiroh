@@ -18,13 +18,14 @@ Spotiroh est une application web installable (PWA) née pour diffuser les sons d
 | **Jeux de salon** | Blind Test et 4 autres jeux jusqu'à 12 joueurs, sur les sons de la plateforme et ceux que les joueurs écoutent. |
 | **Karaoké** | Voix retirée en direct dans le navigateur (Web Audio), paroles synchronisées en grand, mode « à la maison » sur un seul écran ou « en ligne » chacun chez soi avec le micro en WebRTC, votes et classement. |
 | **Paroles** | Paroles synchronisées (.lrc), générées automatiquement par transcription quand elles manquent. |
+| **Téléchargement MP3** | Chaque son se télécharge en MP3 pour les comptes connectés, avec titre, artiste et pochette intégrés. Les sons M4A ou WAV sont convertis en MP3 directement dans le navigateur (LAME dans un Web Worker). |
 | **Proposer** | Les artistes envoient leurs sons gratuitement ; un admin valide avant publication. |
 | **Communauté** | Profils d'artistes, abonnements, playlists partagées, badges, notifications push, classements 24 h / 7 j / 30 j, Rewind. |
 
 ## Architecture
 
 - **Front** : HTML, CSS et JavaScript sans framework ni étape de build. Service worker pour le hors-ligne et l'installation.
-- **Logique pure** isolée et testée dans `js/v4/` : moteur de goût, analyse audio, salons, jeux, karaoké, garde d'écoute.
+- **Logique pure** isolée et testée dans `js/v4/` : moteur de goût, analyse audio, salons, jeux, karaoké, garde d'écoute, export MP3 (étiquettes ID3).
 - **Supabase**
   - Postgres avec Row Level Security sur toutes les tables, fonctions `SECURITY DEFINER` pour les opérations sensibles.
   - Une écoute n'est comptée que par le serveur, après un vrai temps d'écoute mesuré (`validate_listen`), pour que les compteurs ne puissent pas être gonflés depuis le navigateur.
@@ -40,6 +41,7 @@ sw.js, manifest.webmanifest            PWA
 supabase/                              migrations SQL et Edge Functions
 tools/karaoke-pc/                      outil Demucs (Python)
 tests/                                 tests (node:test)
+js/vendor/                             encodeur MP3 LAME (lamejs, LGPL)
 audio/, covers/, tracks.json           catalogue de démo
 docs/notes/                            notes de version V3 → V5
 ```
@@ -69,7 +71,7 @@ Puis ouvre l'adresse affichée. En mode démo, les Jams et les salons fonctionne
 npm test
 ```
 
-43 tests sur la logique pure : salons, jeux, karaoké, garde d'écoute, moteur de goût.
+49 tests sur la logique pure : salons, jeux, karaoké, garde d'écoute, moteur de goût, export MP3 (dont un vrai encodage).
 
 ## Développé avec l'IA
 

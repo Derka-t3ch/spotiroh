@@ -116,6 +116,15 @@ Dans Communauté, une nouvelle carte **Karaoké**, aussi dans le menu PC. On cha
 
 L'ancienne piste payante (Replicate, fonction `karaoke-ai`) reste installée côté serveur mais le bouton n'est plus affiché.
 
+### Télécharger un son en MP3 (17 décembre 2026)
+- Sur la page d'un son : bouton **MP3** à côté de « Flux depuis ce son ». Aussi dans le menu « … » de chaque son : **Télécharger le MP3**.
+- Réservé aux comptes connectés : sans compte, le bouton ouvre la connexion. Tous les sons publiés sont téléchargeables.
+- Le fichier s'appelle « Artiste - Titre.mp3 » et contient le titre, l'artiste, l'album « Spotiroh », l'année et la pochette.
+- Les sons déjà en MP3 partent tout de suite. Les M4A et WAV sont convertis en MP3 192 kbit/s dans le navigateur (environ 15 s pour un son de 3 min 30 sur PC, plus sur un téléphone), avec une barre d'avancement.
+- Sur iPhone et iPad, un bouton « Enregistrer » ouvre la feuille de partage (Enregistrer dans Fichiers).
+- Un son gardé hors ligne se télécharge en MP3 même sans réseau.
+- Limite : c'est un contrôle de l'application. Les fichiers restent dans le stockage public, comme pour la lecture ; quelqu'un de technique peut toujours récupérer un son qu'il écoute.
+
 ## Côté serveur
 **Sécurité (6 décembre 2026)** : la migration `supabase/v5_securite.sql` est appliquée. Une écoute ne peut plus être comptée que par le serveur (`validate_listen`), c'est l'ancien `v4_lockdown.sql`, appliqué puisque plus aucun client V3 ne tourne depuis le 4 décembre. Les fonctions de déclencheur ne sont plus appelables depuis l'API, et les fonctions admin, Rewind et statistiques d'artiste sont réservées aux comptes connectés (elles vérifiaient déjà les droits). Le retour arrière est en bas du fichier.
 
@@ -132,8 +141,9 @@ En mode démo (sans `config.js`), les salons fonctionnent entre les onglets d'un
 - L'hôte arbitre : il tire les manches, reçoit les réponses (`ans`), calcule les points et diffuse l'état (`state`, numéroté). Les invités recalent leur horloge par aller-retour (`ping`/`pong`).
 - Jams : le DJ diffuse `{son, position, heure, pause, suite}` à chaque changement et toutes les 3 s ; les invités envoient `sug` (proposition), `cmd` (commande si ouvertes) et `chat`.
 - Jeux de salon (étape 3) : logique pure dans `js/v4/party-games.js` (manches des 4 jeux, sons partagés, transcription → .lrc), testée dans `tests/party.test.mjs`. Chaque manche porte son `kind` et son extrait `audio {id, start, stop}` ; « Qui écoute ça ? » marque le joueur concerné dans `skip`. Les sons partagés voyagent dans la présence du salon (`taste`, 20 ids au plus).
-- Service worker : cache `spotiroh-v5-8`.
+- Service worker : cache `spotiroh-v5-9`.
 - Karaoké : la logique pure est dans `js/v4/karaoke-core.js` (file à tour de rôle, votes, classement, ligne de paroles en cours, décompte, retard du micro), testée dans `tests/karaoke.test.mjs`.
   - Le salon karaoké réutilise la mécanique des salons : l'hôte arbitre et diffuse l'état (`lobby`, `sing`, `vote`, `score`).
   - Les messages propres au karaoké sont `kq` (inscription), `kx` (retrait), `kend` (fin), `kv` (vote), `kpos` (position du chanteur) et `rtc` (mise en relation WebRTC, serveurs STUN publics de Google, pas de serveur relais TURN).
-- Tests : `node --test` (43 tests).
+- Téléchargement MP3 : logique pure dans `js/v4/mp3-export.js` (reconnaître un MP3, retirer les anciennes étiquettes, écrire l'étiquette ID3v2.3 avec la pochette, nommer le fichier), testée dans `tests/mp3-export.test.mjs`. L'encodage tourne dans `js/v4/mp3-worker.js` avec LAME (`js/vendor/lame.min.js`, lamejs 1.2.1, LGPL, non modifié, chargé seulement à la conversion).
+- Tests : `node --test tests/*.test.mjs` (49 tests).

@@ -1,7 +1,7 @@
 // Spotiroh — service worker : l'app s'ouvre vite et même sans réseau
-const CACHE = 'spotiroh-v5-8';
+const CACHE = 'spotiroh-v5-9';
 const SHELL = ['./', 'index.html', 'app.css', 'v4.css', 'app.js', 'config.js', 'manifest.webmanifest', 'tracks.json',
-  'js/v4/listen-guard.js', 'js/v4/audio-engine.js', 'js/v4/audio-analysis.js', 'js/v4/taste.js', 'js/v4/blindtest-core.js', 'js/v4/rooms-core.js', 'js/v4/party-games.js', 'js/v4/karaoke-core.js',
+  'js/v4/listen-guard.js', 'js/v4/audio-engine.js', 'js/v4/audio-analysis.js', 'js/v4/taste.js', 'js/v4/blindtest-core.js', 'js/v4/rooms-core.js', 'js/v4/party-games.js', 'js/v4/karaoke-core.js', 'js/v4/mp3-export.js',
   'radio/jingles.json', 'icons/icon-v2-192.png', 'icons/icon-v2-512.png', 'icons/apple-touch-icon-v2.png'];
 
 self.addEventListener('install', e => {

@@ -48,6 +48,7 @@ const I = {
   trash: S2('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'),
   arrUp: S2('<path d="M12 19V5M5 12l7-7 7 7"/>'),
   arrDown: S2('<path d="M12 5v14M19 12l-7 7-7-7"/>'),
+  mp3: S2('<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
   edit: S2('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
   clock: S2('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   user: S2('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
@@ -1281,7 +1282,7 @@ async function vTrack(id) {
   ctx('one', [id]);
   const liked = S.likes.has(id);
   return `<section class="hero">${art(t)}<div class="txt"><small>${relLabel(t)}</small><h1>${esc(t.title)}${isNew(t) ? ' ' + NEWB : ''}</h1><div class="rtags">${relTag(t)}</div><p>${artistLinks(t)}${by ? ' · proposé par ' + esc(by) : ''}${t.duration ? ' · ' + fmt(t.duration) : ''}</p>
-    <div class="row"><button class="bigplay" data-play="${esc(id)}" data-ctx="all" aria-label="Lire">${I.play}</button>${/^\d+$/.test(S.routeExtra || '') && +S.routeExtra < (t.duration || 1e9) ? `<button class="pill" data-playat="${esc(id)}:${+S.routeExtra}">${I.play} Écouter à partir de ${fmt(+S.routeExtra)}</button>` : ''}<button class="pill ghost" data-flux="${esc(id)}">${I.flow} Flux depuis ce son</button><button class="ic heart ${liked ? 'on' : ''}" data-like="${esc(id)}" aria-label="J'aime" aria-pressed="${liked}">${liked ? I.heartF : I.heart}</button><button class="ic" data-more="${esc(id)}" data-ctx="all" aria-label="Options">${I.more}</button><button class="pill ghost" data-share="${esc(id)}">${I.share} Partager</button><button class="pill ghost" data-story="${esc(id)}">${I.gift} Carte story</button><button class="pill ghost" data-lyrics="${esc(id)}">${I.mic} Paroles</button>${S.isAdmin ? `<a class="chip" href="#/lyrics/${esc(id)}">${I.edit} Éditer les paroles</a><button class="chip" data-edit="${esc(id)}">${I.edit} Modifier le son</button>` : ''}</div></div></section>
+    <div class="row"><button class="bigplay" data-play="${esc(id)}" data-ctx="all" aria-label="Lire">${I.play}</button>${/^\d+$/.test(S.routeExtra || '') && +S.routeExtra < (t.duration || 1e9) ? `<button class="pill" data-playat="${esc(id)}:${+S.routeExtra}">${I.play} Écouter à partir de ${fmt(+S.routeExtra)}</button>` : ''}<button class="pill ghost" data-flux="${esc(id)}">${I.flow} Flux depuis ce son</button><button class="pill ghost" data-mp3="${esc(id)}">${I.mp3} MP3</button><button class="ic heart ${liked ? 'on' : ''}" data-like="${esc(id)}" aria-label="J'aime" aria-pressed="${liked}">${liked ? I.heartF : I.heart}</button><button class="ic" data-more="${esc(id)}" data-ctx="all" aria-label="Options">${I.more}</button><button class="pill ghost" data-share="${esc(id)}">${I.share} Partager</button><button class="pill ghost" data-story="${esc(id)}">${I.gift} Carte story</button><button class="pill ghost" data-lyrics="${esc(id)}">${I.mic} Paroles</button>${S.isAdmin ? `<a class="chip" href="#/lyrics/${esc(id)}">${I.edit} Éditer les paroles</a><button class="chip" data-edit="${esc(id)}">${I.edit} Modifier le son</button>` : ''}</div></div></section>
   ${sb ? `<section class="band"><div class="boxes"><div class="stat"><b>${num(t.plays)}</b><span>écoutes au total</span></div><div class="stat"><b>${num(S.week.get(id) || 0)}</b><span>écoutes cette semaine</span></div><div class="stat"><b>${num(likes)}</b><span>likes</span></div><div class="stat"><b>#${topAll().findIndex(x => x.id === id) + 1}</b><span>au Top Spotiroh</span></div></div>${awardsBlock(t)}</section>` : ''}
   ${artistsOf(t).length ? `<section class="band"><div class="hd"><h2>${artistsOf(t).length > 1 ? 'Les artistes' : 'L\'artiste'}</h2></div><div class="artcards n${Math.min(artistsOf(t).length, 3)}">${artistsOf(t).map(p => artistCard(p)).join('')}</div></section>` : ''}`;
 }
@@ -1861,6 +1862,7 @@ function trackMenu(anchor, id, key, plId) {
     { label: 'Partager', icon: I.share, fn: a => shareMenu(a, id) },
     { label: 'Carte pour ma story', icon: I.gift, fn: () => storyFor(id) },
     offline.has(id) ? { label: 'Retirer du hors ligne', icon: I.x, fn: () => removeOffline([id]) } : { label: 'Télécharger (hors ligne)', icon: I.arrDown, fn: () => downloadTracks([id], t.title) },
+    { label: 'Télécharger le MP3', icon: I.mp3, fn: () => downloadMp3(id) },
     { label: 'Voir le titre', icon: I.disc, fn: () => location.hash = '#/track/' + id },
     (taste.t[id]?.fb === -1) ? { label: 'Annuler « Pas pour moi »', icon: I.x, fn: () => aiFeedback(id, -1) } : { label: 'Pas pour moi', icon: I.x, fn: () => aiFeedback(id, -1) },
   ];
@@ -2251,6 +2253,67 @@ async function downloadTracks(ids, label) {
   } finally { offBusy = false; bar.remove(); chrome(); }
   toast(!fail ? '✅ ' + (label ? '« ' + label + ' »' : 'Son') + ' dispo hors ligne' : done + ' / ' + ids.length + ' sons téléchargés. Réessaie pour les autres.');
   if (location.hash.startsWith('#/library/offline')) route();
+}
+/* ---------- V5 : télécharger un son en MP3 (comptes connectés ; conversion dans le navigateur si besoin) ---------- */
+let mp3Busy = false;
+function mp3Bar(title, step, p, el) {
+  if (!el) { el = document.createElement('div'); el.className = 'offbar'; document.body.appendChild(el); }
+  el.innerHTML = `${I.mp3}<span><b>MP3 · ${esc(title)}</b><small>${esc(step)}</small></span><i style="--p:${Math.round(p * 100)}%"></i>`;
+  return el;
+}
+async function coverJpeg(url) {     // pochette redimensionnée en JPEG 600 px pour l'étiquette du fichier
+  try {
+    const r = await fetch(absUrl(url)); if (!r.ok) return null;
+    const bmp = await createImageBitmap(await r.blob()); const k = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(res => c.toBlob(res, 'image/jpeg', .88)); return b ? { mime: 'image/jpeg', bytes: new Uint8Array(await b.arrayBuffer()) } : null;
+  } catch (e) { return null; }
+}
+async function encodeMp3(buf, onP) {
+  const Ctx = window.AudioContext || window.webkitAudioContext; let ac;
+  try { ac = new Ctx({ sampleRate: 44100 }); } catch (e) { ac = new Ctx(); }
+  let ab; try { ab = await ac.decodeAudioData(buf); } finally { try { ac.close(); } catch (e) {} }
+  const M = window.SpotirohMp3, L = M.toInt16(ab.getChannelData(0)), R = ab.numberOfChannels > 1 ? M.toInt16(ab.getChannelData(1)) : null;
+  return new Promise((res, rej) => {
+    const w = new Worker('js/v4/mp3-worker.js');
+    w.onmessage = e => { const d = e.data; if (d.p != null) onP(d.p); else { w.terminate(); d.mp3 ? res(d.mp3) : rej(new Error(d.err || 'encodage')); } };
+    w.onerror = e => { w.terminate(); rej(new Error(e.message || 'encodage')); };
+    w.postMessage({ L, R, rate: ab.sampleRate, kbps: 192 }, R ? [L.buffer, R.buffer] : [L.buffer]);
+  });
+}
+function saveFile(file) {
+  // iPhone/iPad : feuille de partage (« Enregistrer dans Fichiers »), le lien de téléchargement y est capricieux en appli installée
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    const share = () => navigator.share({ files: [file] }).catch(() => {});
+    share(); return toast('MP3 prêt', { action: 'Enregistrer', fn: share, duration: 12000 });
+  }
+  const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('Téléchargé : ' + file.name);
+}
+async function downloadMp3(id) {
+  const t = S.byId.get(id); if (!t) return;
+  if (sb && needLogin('Connecte-toi pour télécharger les sons en MP3')) return;
+  if (mp3Busy) { toast('Un téléchargement MP3 est déjà en cours'); return; }
+  const M = window.SpotirohMp3; if (!M) { toast('Recharge la page pour télécharger'); return; }
+  mp3Busy = true; let bar = mp3Bar(t.title, 'Récupération du son…', .05);
+  try {
+    // un son gardé hors ligne se télécharge même sans réseau
+    let r = offline.has(id) && 'caches' in window ? await caches.open(OFF_CACHE).then(c => c.match(absUrl(t.audio_url), { ignoreVary: true })).catch(() => null) : null;
+    if (!r) { r = await fetch(absUrl(t.audio_url)); if (!r.ok) throw new Error('HTTP ' + r.status); }
+    const raw = new Uint8Array(await r.arrayBuffer());
+    let audio;
+    if (M.isMp3(raw)) audio = M.stripTags(raw);
+    else { mp3Bar(t.title, 'Conversion en MP3…', .1, bar); audio = await encodeMp3(raw.buffer, p => mp3Bar(t.title, `Conversion en MP3… ${Math.round(p * 100)} %`, .1 + p * .85, bar)); }
+    mp3Bar(t.title, 'Ajout du titre et de la pochette…', .97, bar);
+    const year = String(t.release_at || t.approved_at || t.created_at || '').slice(0, 4);
+    const tag = M.id3({ title: t.title, artist: artistText(t), album: 'Spotiroh', year: /^\d{4}$/.test(year) ? year : '', cover: t.cover_url ? await coverJpeg(t.cover_url) : null });
+    saveFile(new File([tag, audio], M.fileName(artistText(t), t.title), { type: 'audio/mpeg' }));
+  } catch (e) {
+    console.warn('mp3', e);
+    toast(navigator.onLine ? 'Le téléchargement a échoué, réessaie' : 'Pas de réseau : reconnecte-toi pour télécharger');
+  } finally { mp3Busy = false; bar.remove(); }
 }
 function offProgress(n, total, label, el) {
   if (!el) { el = document.createElement('div'); el.className = 'offbar'; document.body.appendChild(el); }
@@ -5334,6 +5397,7 @@ document.addEventListener('click', async e => {
   if ((b = g('[data-aishuffle]'))) { aiBump++; refreshAI(); return; }
   if ((b = g('[data-aienergyauto]'))) { e.preventDefault(); taste.prefs.energy = null; saveTaste(); const box = b.closest('.aictl'); if (box) box.outerHTML = aiControlsHtml(); refreshAI(); if (S.flow) reshapeFlow(); return; }
   if ((b = g('[data-aireset]'))) { if (!await ask('Repartir de zéro ?', 'L\'IA oublie ce qu\'elle a appris de tes écoutes sur cet appareil. Tes likes et ton historique restent.', 'Réinitialiser', true)) return; taste.reset(); saveTaste(); refreshAI(); toast('IA remise à zéro'); return; }
+  if ((b = g('[data-mp3]'))) { downloadMp3(b.dataset.mp3); return; }
   if ((b = g('[data-flux]'))) { const sd = b.dataset.flux || null; if (S.flow && (!sd || sd === S.curId)) { location.hash = '#/flux'; return; } if (!S.flow && S.flowOff && (!sd || sd === S.curId)) { resumeFlow(); return; } startFlow(sd); return; }
   if ((b = g('[data-flowresume]'))) { resumeFlow(); return; }
   if ((b = g('[data-flowpause]'))) { pauseFlow(); return; }

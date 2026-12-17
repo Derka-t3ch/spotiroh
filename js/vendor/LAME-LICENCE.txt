@@ -1,0 +1,3 @@
+lame.min.js — lamejs 1.2.1 (https://github.com/zhuker/lamejs), portage JavaScript de LAME (https://lame.sourceforge.io).
+Licence : GNU LGPL 3.0. Fichier utilisé tel quel, sans modification, chargé séparément (js/v4/mp3-worker.js)
+uniquement pour convertir en MP3 les sons qui ne le sont pas déjà, au moment d'un téléchargement.
